@@ -25,7 +25,7 @@ namespace Forge.Database.Models
         /// </summary>
         public List<User> Users { get; set; } = new List<User>();
 
-        public List<Permissions> Permissions { get; set; } = new List<Permissions>();
+        public List<Claim> Claims { get; set; } = new List<Claim>();
 
 
         public bool IsArchive { get; set; }

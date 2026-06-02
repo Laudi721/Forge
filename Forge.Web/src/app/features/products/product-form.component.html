@@ -1,0 +1,76 @@
+<header class="product-form__header">
+  <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h2>{{ isEdit() ? 'Edycja produktu' : 'Nowy produkt' }}</h2>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else {
+  <form class="product-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Kod</mat-label>
+      <input matInput type="text" formControlName="code" autocomplete="off" />
+      @if (form.controls.code.touched && form.controls.code.hasError('required')) {
+        <mat-error>Kod jest wymagany.</mat-error>
+      }
+      @if (form.controls.code.touched && form.controls.code.hasError('maxlength')) {
+        <mat-error>Kod może mieć maksymalnie 30 znaków.</mat-error>
+      }
+      @if (form.controls.code.touched && form.controls.code.hasError('server')) {
+        <mat-error>{{ form.controls.code.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nazwa</mat-label>
+      <input matInput type="text" formControlName="name" autocomplete="off" />
+      @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+        <mat-error>Nazwa jest wymagana.</mat-error>
+      }
+      @if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+        <mat-error>Nazwa może mieć maksymalnie 100 znaków.</mat-error>
+      }
+      @if (form.controls.name.touched && form.controls.name.hasError('server')) {
+        <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Jednostka</mat-label>
+      <mat-select formControlName="unitId">
+        @for (u of availableUnits(); track u.id) {
+          <mat-option [value]="u.id">{{ u.name }} ({{ u.code }})</mat-option>
+        }
+      </mat-select>
+      @if (!availableUnits().length) {
+        <mat-hint>Brak zdefiniowanych jednostek — dodaj je w sekcji „Jednostki".</mat-hint>
+      }
+      @if (form.controls.unitId.touched && form.controls.unitId.hasError('required')) {
+        <mat-error>Jednostka jest wymagana.</mat-error>
+      }
+      @if (form.controls.unitId.touched && form.controls.unitId.hasError('server')) {
+        <mat-error>{{ form.controls.unitId.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (error()) {
+      <p class="product-form__error">{{ error() }}</p>
+    }
+
+    <div class="product-form__actions">
+      <button mat-stroked-button type="button" (click)="cancel()" [disabled]="submitting()">
+        Anuluj
+      </button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+        @if (submitting()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>save</mat-icon>
+          <span>Zapisz</span>
+        }
+      </button>
+    </div>
+  </form>
+}

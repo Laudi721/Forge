@@ -44,6 +44,7 @@ namespace Forge.Desk.WebApi.Configuration
 
         private static MenuItem Parse(XElement element)
         {
+            var claims = element.Attribute("claims")?.Value;
             var item = new MenuItem
             {
                 MenuName = element.Attribute("menuName")?.Value ?? string.Empty,
@@ -52,6 +53,9 @@ namespace Forge.Desk.WebApi.Configuration
                 Controller = element.Attribute("controller")?.Value,
                 Action = element.Attribute("action")?.Value,
                 Route = element.Attribute("route")?.Value,
+                Claims = string.IsNullOrWhiteSpace(claims)
+                    ? new List<string>()
+                    : claims.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
                 Children = element.Elements("MenuItem").Select(Parse).ToList()
             };
 

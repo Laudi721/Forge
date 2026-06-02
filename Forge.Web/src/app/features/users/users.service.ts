@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, of, tap } from 'rxjs';
+import { Observable, map, of, tap } from 'rxjs';
 import { RealtimeService } from '../../realtime/realtime.service';
 
 export interface User {
@@ -9,6 +9,19 @@ export interface User {
   name: string;
   isArchive: boolean;
   roles: string[];
+}
+
+/**
+ * Pełny widok użytkownika dla formularza edycji.
+ * Zwracany przez GET /api/users/{id} jako UserDetailsDto z backendu.
+ * Różnica vs `User`: zamiast nazw ról niesie ich ID (potrzebne do mat-selecta).
+ */
+export interface UserDetails {
+  id: number;
+  login: string;
+  name: string;
+  isArchive: boolean;
+  roleIds: number[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -63,6 +76,21 @@ export class UsersService {
     );
   }
 
+  update(id: number, payload: UserUpdatePayload): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}`, payload).pipe(
+      tap(() => this.handleChange())
+    );
+  }
+
+  /**
+   * Pobiera pojedynczego użytkownika z dedykowanego endpointu z RoleIds.
+   * Nie używa cache listy, bo lista niesie tylko nazwy ról, a formularz edycji
+   * potrzebuje ich identyfikatorów do `mat-select`.
+   */
+  getById(id: number): Observable<UserDetails> {
+    return this.http.get<UserDetails>(`${this.apiUrl}/${id}`);
+  }
+
   toggleArchive(id: number): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/archive/${id}`, {}).pipe(
       tap(() => this.handleChange())
@@ -93,5 +121,15 @@ export interface UserCreatePayload {
   login: string;
   name: string;
   password: string;
+  roleIds: number[];
+}
+
+/**
+ * `password` opcjonalne — gdy nie podane, backend ma zostawić aktualne hasło.
+ */
+export interface UserUpdatePayload {
+  login: string;
+  name: string;
+  password?: string;
   roleIds: number[];
 }

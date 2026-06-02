@@ -11,6 +11,7 @@ export interface MenuItem {
   controller?: string;
   action?: string;
   route?: string;
+  claims?: string[];
   children: MenuItem[];
 }
 

@@ -11,38 +11,26 @@ using Microsoft.EntityFrameworkCore.Query.Internal;
 
 namespace Forge.Application.Features.Roles.Commands
 {
-    public sealed record DeleteRoleCommand(int roleId) : IRequest<OperationResult<Unit>>;
+    public sealed record DeleteRoleCommand(int roleId) : IRequest<OperationResult<MediatR.Unit>>;
 
-    public sealed class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, OperationResult<Unit>>
+    public sealed class DeleteRoleCommandHandler(ForgeDbContext context,
+        IRealtimeNotifier notifier) : IRequestHandler<DeleteRoleCommand, OperationResult<MediatR.Unit>>
     {
-        private readonly ForgeDbContext _context;
-        private readonly IRealtimeNotifier _notifier;
-
-        public DeleteRoleCommandHandler(ForgeDbContext context,
-            IRealtimeNotifier notifier)
+        public async Task<OperationResult<MediatR.Unit>> Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
         {
-            _context = context;
-            _notifier = notifier;
-        }
-
-        public async Task<OperationResult<Unit>> Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
-        {
-            var role = await _context.Set<Role>()
+            var role = await context.Set<Role>()
                 .Include(a => a.Users)
-                .FirstOrDefaultAsync(a => a.Id == request.roleId);
-
-            if (role is null)
-                return OperationResult<Unit>.BadRequest("Nie znaleziono roli o podanym ID");
+                .FirstAsync(a => a.Id == request.roleId);
 
             if(role.Users.Any())
-                return OperationResult<Unit>.BadRequest("Nie można usunąć roli, która jest przypisana do użytkowników");
+                return OperationResult<MediatR.Unit>.BadRequest("Nie można usunąć roli, która jest przypisana do użytkowników");
 
-            _context.Remove(role);
-            await _context.SaveChangesAsync();
+            context.Remove(role);
+            await context.SaveChangesAsync();
 
-            await _notifier.EntityChangedAsync(RealtimeEntities.Roles, cancellationToken);
+            await notifier.EntityChangedAsync(RealtimeEntities.Roles, cancellationToken);
 
-            return OperationResult<Unit>.Ok(Unit.Value, "Rola została usunięta");
+            return OperationResult<MediatR.Unit>.Ok(MediatR.Unit.Value, "Rola została usunięta");
         }
     }
 }

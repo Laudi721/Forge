@@ -1,37 +1,45 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
+import { MatSortModule } from '@angular/material/sort';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../auth/auth.service';
+import { HasClaimDirective } from '../../auth/has-claim.directive';
 import { User, UsersService } from './users.service';
+import { FilterableSortableTable } from '../../shared/table/filterable-sortable-table';
 
 @Component({
   selector: 'app-users',
   standalone: true,
   imports: [
     MatTableModule,
+    MatSortModule,
     MatProgressSpinnerModule,
     MatButtonModule,
     MatIconModule,
-    MatChipsModule,
+    MatFormFieldModule,
+    MatInputModule,
     MatTooltipModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    HasClaimDirective
   ],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss'
 })
-export class UsersComponent implements OnInit, OnDestroy {
+export class UsersComponent extends FilterableSortableTable<User> implements OnInit, OnDestroy {
   private readonly usersService = inject(UsersService);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly snack = inject(MatSnackBar);
 
-  readonly users = computed(() => this.usersService.users() ?? []);
+  protected readonly source = this.usersService.users;
+
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columns = ['id', 'login', 'name', 'roles', 'isArchive', 'actions'];
@@ -54,6 +62,10 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   addUser(): void {
     this.router.navigateByUrl('/users/new');
+  }
+
+  editUser(user: User): void {
+    this.router.navigateByUrl(`/users/${user.id}/edit`);
   }
 
   isSelf(user: User): boolean {
@@ -98,5 +110,22 @@ export class UsersComponent implements OnInit, OnDestroy {
   private showError(err: any, fallback: string): void {
     const msg = err?.error?.message ?? `${fallback} (${err?.status ?? '?'}).`;
     this.snack.open(msg, 'OK', { duration: 4000 });
+  }
+
+
+  protected matchesFilter(user: User, term: string): boolean {
+    const status = user.isArchive ? 'archiwalny' : 'aktywny';
+    return (
+      String(user.id).includes(term) ||
+      (user.name ?? '').toLowerCase().includes(term) ||
+      (user.login ?? '').toLowerCase().includes(term) ||
+      user.roles.join(', ').toLowerCase().includes(term) ||
+      status.includes(term)
+    );
+  }
+
+  protected override sortValue(user: User, property: string): string | number {
+    if (property === 'roles') return user.roles.join(', ').toLowerCase();
+    return super.sortValue(user, property);
   }
 }

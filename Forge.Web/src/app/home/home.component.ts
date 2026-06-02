@@ -44,6 +44,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   readonly currentUser = this.auth.currentUser;
 
+  private claimsSub?: Subscription;
+
   ngOnInit(): void {
     this.realtime.start();
     this.revokedSub = this.realtime.sessionRevoked$.subscribe(() => {
@@ -52,11 +54,19 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.backendDownSub = this.realtime.backendDown$.subscribe(() => {
       this.handleBackendDown();
     });
+    // Zmiana ról/uprawnień u kogokolwiek -> odśwież własne claims, żeby front-gating
+    // (menu, przyciski) reagował bez wymuszania relogu.
+    this.claimsSub = this.realtime.on(['roles', 'users'], () => {
+      this.auth.refresh().subscribe({ error: () => { /* ignore */ } });
+    });
+    // Pierwsze odświeżenie tuż po wejściu — łapie zmiany, które wydarzyły się gdy user był offline.
+    this.auth.refresh().subscribe({ error: () => { /* ignore */ } });
   }
 
   ngOnDestroy(): void {
     this.revokedSub?.unsubscribe();
     this.backendDownSub?.unsubscribe();
+    this.claimsSub?.unsubscribe();
     this.realtime.stop();
   }
 
