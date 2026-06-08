@@ -8,9 +8,11 @@
 			<MenuItem menuName="Typy operacji" type="View" route="/operation-types" claims="OperationTypes.Read" />
 			<MenuItem menuName="Produkty" type="View" route="/products" claims="Products.Read" />
 			<MenuItem menuName="Jednostki" type="View" route="/units" claims="Units.Read" />
+			<MenuItem menuName="Kontrahenci" type="View" route="/contractors" claims="Contractors.Read" />
 		</MenuItem>
 		<MenuItem menuName="Produkcja" type="Group" icon="factory">
-			<MenuItem menuName="Zlecenia produkcyjne" type="View" route="/production-orders" claims="Units.Read" />
+			<MenuItem menuName="Zlecenia produkcyjne" type="View" route="/production-orders" claims="ProductionOrder.Read" />
+			<MenuItem menuName="Technologie" type="View" route="/technologies" claims="Technologies.Read" />
 		</MenuItem>
 		<MenuItem menuName="Zarządzanie halami" type="Group" icon="warehouse">
 		</MenuItem>

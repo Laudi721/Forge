@@ -1,0 +1,63 @@
+<header class="contractors__header">
+  <h2>Kontrahenci</h2>
+  <span class="contractors__spacer"></span>
+  <button mat-icon-button type="button" (click)="refresh()" [disabled]="loading()" aria-label="Odśwież">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button *hasClaim="'Contractors.Create'" mat-flat-button color="primary" type="button" (click)="add()">
+    <mat-icon>add</mat-icon>
+    <span>Dodaj kontrahenta</span>
+  </button>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <mat-form-field appearance="outline" class="contractors__filter">
+    <mat-label>Filtruj</mat-label>
+    <input matInput type="text" (keyup)="applyFilter($event)" placeholder="Szukaj po kodzie lub nazwie...">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Id</th>
+      <td mat-cell *matCellDef="let c">{{ c.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="code">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Kod</th>
+      <td mat-cell *matCellDef="let c">{{ c.code }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nazwa</th>
+      <td mat-cell *matCellDef="let c">{{ c.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="contractors__actions-cell">Akcje</th>
+      <td mat-cell *matCellDef="let c" class="contractors__actions-cell">
+        <button *hasClaim="'Contractors.Update'"
+                mat-icon-button
+                type="button"
+                (click)="edit(c)"
+                aria-label="Edytuj">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button *hasClaim="'Contractors.Delete'"
+                mat-icon-button
+                type="button"
+                color="warn"
+                (click)="remove(c)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+}

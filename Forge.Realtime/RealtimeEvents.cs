@@ -16,4 +16,6 @@ public static class RealtimeEntities
     public const string OperationTypes = "operationTypes";
     public const string Products = "products";
     public const string Units = "units";
+    public const string Contractors = "contractors";
+    public const string Technologies = "technologies";
 }

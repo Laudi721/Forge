@@ -16,6 +16,12 @@ import { UnitsComponent } from './features/units/units.component';
 import { UnitFormComponent } from './features/units/unit-form.component';
 import { ProductsComponent } from './features/products/products.component';
 import { ProductFormComponent } from './features/products/product-form.component';
+import { ContractorsComponent } from './features/contractors/contractors.component';
+import { ContractorFormComponent } from './features/contractors/contractor-form.component';
+import { ProductionOrdersComponent } from './features/production-orders/production-orders.component';
+import { ProductionOrderFormComponent } from './features/production-orders/production-order-form.component';
+import { TechnologyFormComponent } from './features/technologies/technology-form.component';
+import { TechnologiesComponent } from './features/technologies/technologies.component';
 import { SettingsComponent } from './features/settings/settings.component';
 import { UserSettingsComponent } from './features/user-settings/user-settings.component';
 
@@ -44,6 +50,14 @@ export const routes: Routes = [
       { path: 'products', component: ProductsComponent, canActivate: [requireClaims('Products.Read')] },
       { path: 'products/new', component: ProductFormComponent, canActivate: [requireClaims('Products.Create')] },
       { path: 'products/:id/edit', component: ProductFormComponent, canActivate: [requireClaims('Products.Update')] },
+      { path: 'contractors', component: ContractorsComponent, canActivate: [requireClaims('Contractors.Read')] },
+      { path: 'contractors/new', component: ContractorFormComponent, canActivate: [requireClaims('Contractors.Create')] },
+      { path: 'contractors/:id/edit', component: ContractorFormComponent, canActivate: [requireClaims('Contractors.Update')] },
+      { path: 'production-orders', component: ProductionOrdersComponent },
+      { path: 'production-orders/new', component: ProductionOrderFormComponent },
+      { path: 'technologies', component: TechnologiesComponent, canActivate: [requireClaims('Technologies.Read')] },
+      { path: 'technologies/new', component: TechnologyFormComponent, canActivate: [requireClaims('Technologies.Create')] },
+      { path: 'technologies/:id/edit', component: TechnologyFormComponent, canActivate: [requireClaims('Technologies.Update')] },
       { path: 'admin/settings', component: SettingsComponent },
       { path: 'settings/user', component: UserSettingsComponent },
       { path: '', pathMatch: 'full', redirectTo: 'home' }

@@ -1,0 +1,265 @@
+<header class="tech-form__header">
+  <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h2>{{ isEdit() ? 'Edycja technologii' : 'Nowa technologia' }}</h2>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else {
+  <div class="tech-form__layout">
+  <form class="tech-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="tech-form__section">
+      <h3>Dane podstawowe</h3>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nazwa</mat-label>
+        <input matInput type="text" formControlName="name" autocomplete="off" />
+        @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+          <mat-error>Nazwa jest wymagana.</mat-error>
+        }
+        @if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+          <mat-error>Nazwa może mieć maksymalnie 200 znaków.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Opis</mat-label>
+        <textarea matInput rows="3" formControlName="description" autocomplete="off"></textarea>
+        @if (form.controls.description.touched && form.controls.description.hasError('maxlength')) {
+          <mat-error>Opis może mieć maksymalnie 2000 znaków.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Produkt</mat-label>
+        <mat-select formControlName="productId">
+          @for (p of availableProducts(); track p.id) {
+            <mat-option [value]="p.id">{{ p.name }} ({{ p.code }})</mat-option>
+          }
+        </mat-select>
+        @if (!availableProducts().length) {
+          <mat-icon matSuffix class="tech-form__hint-icon" matTooltip="Brak zdefiniowanych produktów.">info_outline</mat-icon>
+        }
+        @if (form.controls.productId.touched && form.controls.productId.hasError('required')) {
+          <mat-error>Wybierz produkt.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (terminalOutputError()) {
+        <p class="tech-form__error">{{ terminalOutputError() }}</p>
+      }
+    </section>
+
+    <section class="tech-form__section" formArrayName="operations">
+      <div class="tech-form__section-header">
+        <h3>Operacje technologii</h3>
+        <button mat-stroked-button type="button" (click)="addOperationRow()">
+          <mat-icon>add</mat-icon>
+          <span>Dodaj operację</span>
+        </button>
+      </div>
+
+      @if (operationRows.length === 0) {
+        <p class="tech-form__hint">Dodaj co najmniej jedną operację.</p>
+      }
+
+      @for (row of operationRows.controls; track $index; let i = $index) {
+        <div class="tech-form__operation"
+             [class.tech-form__operation--collapsed]="isOperationCollapsed(row.get('clientId')?.value)"
+             [formGroupName]="i">
+          <div class="tech-form__operation-header">
+            <button mat-icon-button type="button"
+                    (click)="toggleOperationCollapsed(row.get('clientId')?.value)"
+                    [attr.aria-label]="isOperationCollapsed(row.get('clientId')?.value) ? 'Rozwiń' : 'Zwiń'">
+              <mat-icon>{{ isOperationCollapsed(row.get('clientId')?.value) ? 'expand_more' : 'expand_less' }}</mat-icon>
+            </button>
+            <h4 class="tech-form__operation-title">
+              <span class="tech-form__operation-index">Operacja #{{ i + 1 }}</span>
+              @if (isOperationCollapsed(row.get('clientId')?.value)) {
+                <span class="tech-form__operation-name">— {{ row.get('name')?.value || '(bez nazwy)' }}</span>
+              }
+            </h4>
+            <span class="tech-form__operation-spacer"></span>
+            <button mat-icon-button type="button" color="warn" (click)="removeOperationRow(i)" aria-label="Usuń operację">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+
+          @if (!isOperationCollapsed(row.get('clientId')?.value)) {
+            <mat-form-field appearance="outline">
+              <mat-label>Nazwa</mat-label>
+              <input matInput type="text" formControlName="name" autocomplete="off" />
+              @if (row.get('name')?.touched && row.get('name')?.hasError('required')) {
+                <mat-error>Nazwa operacji jest wymagana.</mat-error>
+              }
+              @if (row.get('name')?.touched && row.get('name')?.hasError('maxlength')) {
+                <mat-error>Nazwa może mieć maksymalnie 200 znaków.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Opis</mat-label>
+              <textarea matInput rows="2" formControlName="description" autocomplete="off"></textarea>
+              @if (row.get('description')?.touched && row.get('description')?.hasError('maxlength')) {
+                <mat-error>Opis może mieć maksymalnie 2000 znaków.</mat-error>
+              }
+            </mat-form-field>
+
+            <div class="tech-form__operation-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Typ operacji</mat-label>
+                <mat-select formControlName="operationTypeId">
+                  @for (t of availableOperationTypes(); track t.id) {
+                    <mat-option [value]="t.id">{{ t.name }}</mat-option>
+                  }
+                </mat-select>
+                @if (row.get('operationTypeId')?.touched && row.get('operationTypeId')?.hasError('required')) {
+                  <mat-error>Wybierz typ operacji.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Norma produkcji</mat-label>
+                <input matInput type="number" step="0.001" min="0" formControlName="productionRate" />
+                @if (row.get('productionRate')?.touched && row.get('productionRate')?.hasError('required')) {
+                  <mat-error>Norma jest wymagana.</mat-error>
+                }
+                @if (row.get('productionRate')?.touched && row.get('productionRate')?.hasError('min')) {
+                  <mat-error>Norma musi być większa od zera.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Planowany czas produkcji jednej jednostki produktu wyjściowego (sekundy)</mat-label>
+              <input matInput type="number" step="0.001" min="0" formControlName="plannedUnitTimeSeconds" />
+              @if (row.get('plannedUnitTimeSeconds')?.touched && row.get('plannedUnitTimeSeconds')?.hasError('required')) {
+                <mat-error>Planowany czas jest wymagany.</mat-error>
+              }
+              @if (row.get('plannedUnitTimeSeconds')?.touched && row.get('plannedUnitTimeSeconds')?.hasError('min')) {
+                <mat-error>Czas musi być większy od zera.</mat-error>
+              }
+            </mat-form-field>
+
+            @let stationsForType = workStationsForOperation(row.get('operationTypeId')?.value);
+            <mat-form-field appearance="outline">
+              <mat-label>Stanowiska</mat-label>
+              <mat-select formControlName="workStationIds" multiple>
+                @for (w of stationsForType; track w.id) {
+                  <mat-option [value]="w.id">{{ w.name }} ({{ w.code }})</mat-option>
+                }
+              </mat-select>
+              @if (!stationsForType.length) {
+                <mat-icon matSuffix class="tech-form__hint-icon"
+                          [matTooltip]="row.get('operationTypeId')?.value == null
+                            ? 'Wybierz najpierw typ operacji — lista stanowisk filtrowana jest po typie.'
+                            : 'Brak aktywnych stanowisk obsługujących wybrany typ operacji.'">info_outline</mat-icon>
+              }
+              @if (row.get('workStationIds')?.touched && row.get('workStationIds')?.hasError('required')) {
+                <mat-error>Wybierz co najmniej jedno stanowisko.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Produkty wejściowe</mat-label>
+              <mat-select formControlName="inputProductIds" multiple>
+                @for (p of availableProducts(); track p.id) {
+                  <!-- Produkty pochodzące z poprzedników są disabled — pozostają zaznaczone,
+                       ale user nie może ich odznaczyć. Jedyna droga usunięcia: zerwać krawędź. -->
+                  <mat-option [value]="p.id"
+                              [disabled]="isDerivedInput(row.get('clientId')?.value, p.id)">
+                    {{ p.name }} ({{ p.code }})
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-icon matSuffix class="tech-form__hint-icon"
+                        [matTooltip]="hasPredecessors(row.get('clientId')?.value)
+                          ? 'Produkty z poprzedników są dodawane automatycznie i zablokowane do edycji — usuń je zrywając połączenie w grafie. Możesz dorzucić własne ponad to.'
+                          : 'Operacja bez poprzedników — wskaż produkty wejściowe.'">info_outline</mat-icon>
+              @if (row.get('inputProductIds')?.touched && row.get('inputProductIds')?.hasError('required')) {
+                <mat-error>Wybierz co najmniej jeden produkt wejściowy.</mat-error>
+              }
+            </mat-form-field>
+
+            @if (row.get('inputProductIds')?.value?.length) {
+              <div class="tech-form__input-quantities" formGroupName="inputQuantities">
+                @for (productId of row.get('inputProductIds')?.value ?? []; track productId) {
+                  <mat-form-field appearance="outline">
+                    <mat-label>Ilość: {{ productLabel(productId) }}</mat-label>
+                    <input matInput type="number" step="0.001" min="0" [formControlName]="productId.toString()" />
+                    @if (inputQuantityControl(row, productId)?.touched && inputQuantityControl(row, productId)?.hasError('required')) {
+                      <mat-error>Ilość jest wymagana.</mat-error>
+                    }
+                    @if (inputQuantityControl(row, productId)?.touched && inputQuantityControl(row, productId)?.hasError('min')) {
+                      <mat-error>Ilość musi być większa od zera.</mat-error>
+                    }
+                  </mat-form-field>
+                }
+              </div>
+            }
+
+            <div class="tech-form__operation-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Produkt wyjściowy</mat-label>
+                <mat-select formControlName="outputProductId">
+                  @for (p of availableProducts(); track p.id) {
+                    <mat-option [value]="p.id">{{ p.name }} ({{ p.code }})</mat-option>
+                  }
+                </mat-select>
+                <mat-icon matSuffix class="tech-form__hint-icon" matTooltip="Trafia jako produkt wejściowy do operacji następujących po tej w grafie.">info_outline</mat-icon>
+                @if (row.get('outputProductId')?.touched && row.get('outputProductId')?.hasError('required')) {
+                  <mat-error>Produkt wyjściowy jest wymagany.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Ilość wyjściowa</mat-label>
+                <input matInput type="number" step="0.001" min="0" formControlName="outputQuantity" />
+                @if (row.get('outputQuantity')?.touched && row.get('outputQuantity')?.hasError('required')) {
+                  <mat-error>Ilość jest wymagana.</mat-error>
+                }
+                @if (row.get('outputQuantity')?.touched && row.get('outputQuantity')?.hasError('min')) {
+                  <mat-error>Ilość musi być większa od zera.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    @if (error()) {
+      <p class="tech-form__error">{{ error() }}</p>
+    }
+
+    <div class="tech-form__actions">
+      <button mat-stroked-button type="button" (click)="cancel()" [disabled]="submitting()">
+        Anuluj
+      </button>
+      <button mat-flat-button color="primary" type="submit"
+              [disabled]="submitting() || form.invalid || !!terminalOutputError()">
+        @if (submitting()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>save</mat-icon>
+          <span>Zapisz</span>
+        }
+      </button>
+    </div>
+  </form>
+
+  <aside class="tech-form__graph">
+    <div class="tech-form__graph-header">
+      <h3>Graf operacji</h3>
+      <span class="tech-form__graph-hint">Przeciągnij kafelki, połącz operacje od kółka po prawej do następnej operacji. Najedź na połączenie i kliknij ×, by je usunąć.</span>
+    </div>
+    <app-technology-operation-graph
+      [nodes]="operationNodes()"
+      (nodeMoved)="onNodeMoved($event)"
+      (edgeAdded)="onEdgeAdded($event)"
+      (edgeRemoved)="onEdgeRemoved($event)" />
+  </aside>
+  </div>
+}

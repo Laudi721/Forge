@@ -48,6 +48,24 @@ namespace Forge.Common.Security
         public const string UnitsUpdate = "Units.Update";
         public const string UnitsDelete = "Units.Delete";
 
+        // Kontrahenci
+        public const string ContractorsRead = "Contractors.Read";
+        public const string ContractorsCreate = "Contractors.Create";
+        public const string ContractorsUpdate = "Contractors.Update";
+        public const string ContractorsDelete = "Contractors.Delete";
+
+        // Zlecenia produkcyjne
+        public const string ProductionOrderRead = "ProductionOrder.Read";
+        public const string ProductionOrderCreate = "ProductionOrder.Create";
+        public const string ProductionOrderUpdate = "ProductionOrder.Update";
+        public const string ProductionOrderDelete = "ProductionOrder.Delete";
+
+        // Technologie
+        public const string TechnologiesRead = "Technologies.Read";
+        public const string TechnologiesCreate = "Technologies.Create";
+        public const string TechnologiesUpdate = "Technologies.Update";
+        public const string TechnologiesDelete = "Technologies.Delete";
+
         public static readonly IReadOnlyList<ClaimDefinition> All = new List<ClaimDefinition>
         {
             new(RolesRead,            "Roles",          "Role",        "Odczyt"),
@@ -82,6 +100,21 @@ namespace Forge.Common.Security
             new(UnitsCreate,          "Units",          "Jednostki",     "Dodawanie"),
             new(UnitsUpdate,          "Units",          "Jednostki",     "Edycja"),
             new(UnitsDelete,          "Units",          "Jednostki",     "Usuwanie"),
+
+            new(ContractorsRead,      "Contractors",    "Kontrahenci",   "Odczyt"),
+            new(ContractorsCreate,    "Contractors",    "Kontrahenci",   "Dodawanie"),
+            new(ContractorsUpdate,    "Contractors",    "Kontrahenci",   "Edycja"),
+            new(ContractorsDelete,    "Contractors",    "Kontrahenci",   "Usuwanie"),
+
+            new(ProductionOrderRead,    "ProductionOrder",   "Zlecenia produkcyjne",   "Odczyt"),
+            new(ProductionOrderCreate,  "ProductionOrder",   "Zlecenia produkcyjne",   "Dodawanie"),
+            new(ProductionOrderUpdate,  "ProductionOrder",   "Zlecenia produkcyjne",   "Edycja"),
+            new(ProductionOrderDelete,  "ProductionOrder",   "Zlecenia produkcyjne",   "Usuwanie"),
+
+            new(TechnologiesRead,     "Technologies",   "Technologie",   "Odczyt"),
+            new(TechnologiesCreate,   "Technologies",   "Technologie",   "Dodawanie"),
+            new(TechnologiesUpdate,   "Technologies",   "Technologie",   "Edycja"),
+            new(TechnologiesDelete,   "Technologies",   "Technologie",   "Usuwanie"),
         };
 
         public static readonly IReadOnlySet<string> AllKeys = new HashSet<string>(

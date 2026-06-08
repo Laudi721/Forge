@@ -23,5 +23,7 @@ namespace Forge.Database.Models
         public bool IsDeleted { get; set; }
 
         public DateTime? DeletedTime { get; set; }
+
+        public List<OperationTechnologyProduct> OperationTechnologyProducts { get; set; } = new List<OperationTechnologyProduct>();
     }
 }

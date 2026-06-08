@@ -10,6 +10,7 @@ namespace Forge.Application.Features.Products.Queries
         public async Task<IReadOnlyList<ProductDto>> Handle(GetProductQuery request, CancellationToken cancellationToken)
         {
             return await context.Set<Product>()
+                .Include(a => a.Unit)
                 .Select(p => new ProductDto
                 {
                     Id = p.Id,

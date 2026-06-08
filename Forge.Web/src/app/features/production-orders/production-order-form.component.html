@@ -1,0 +1,127 @@
+<header class="po-form__header">
+  <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h2>Nowe zlecenie produkcyjne</h2>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else {
+  <form class="po-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <section class="po-form__section">
+      <h3>Dane podstawowe</h3>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Numer zlecenia</mat-label>
+        <input matInput type="text" formControlName="orderNumber" autocomplete="off" />
+        @if (form.controls.orderNumber.touched && form.controls.orderNumber.hasError('required')) {
+          <mat-error>Numer zlecenia jest wymagany.</mat-error>
+        }
+        @if (form.controls.orderNumber.touched && form.controls.orderNumber.hasError('maxlength')) {
+          <mat-error>Numer zlecenia może mieć maksymalnie 50 znaków.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Kontrahenci</mat-label>
+        <mat-select formControlName="contractorIds" multiple>
+          @for (c of availableContractors(); track c.id) {
+            <mat-option [value]="c.id">{{ c.name }} ({{ c.code }})</mat-option>
+          }
+        </mat-select>
+        @if (!availableContractors().length) {
+          <mat-hint>Brak zdefiniowanych kontrahentów.</mat-hint>
+        }
+        @if (form.controls.contractorIds.touched && form.controls.contractorIds.hasError('required')) {
+          <mat-error>Wybierz co najmniej jednego kontrahenta.</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="po-form__dates">
+        <mat-form-field appearance="outline">
+          <mat-label>Start</mat-label>
+          <input matInput type="datetime-local" formControlName="startDateTimeUtc" />
+          @if (form.controls.startDateTimeUtc.touched && form.controls.startDateTimeUtc.hasError('required')) {
+            <mat-error>Data rozpoczęcia jest wymagana.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Koniec</mat-label>
+          <input matInput type="datetime-local" formControlName="endDateTimeUtc" />
+          @if (form.controls.endDateTimeUtc.touched && form.controls.endDateTimeUtc.hasError('required')) {
+            <mat-error>Data zakończenia jest wymagana.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (form.hasError('dateRange')) {
+        <p class="po-form__error">Data zakończenia musi być późniejsza niż rozpoczęcia.</p>
+      }
+
+      <div class="po-form__products" formArrayName="products">
+        <div class="po-form__products-header">
+          <label class="po-form__products-label">Produkty zlecenia</label>
+          <button mat-stroked-button type="button" (click)="addProductRow()">
+            <mat-icon>add</mat-icon>
+            <span>Dodaj produkt</span>
+          </button>
+        </div>
+
+        @if (productRows.length === 0) {
+          <p class="po-form__hint">Dodaj co najmniej jeden produkt do zlecenia.</p>
+        }
+
+        @for (row of productRows.controls; track $index; let i = $index) {
+          <div class="po-form__product-row" [formGroupName]="i">
+            <mat-form-field appearance="outline" class="po-form__product-field">
+              <mat-label>Produkt</mat-label>
+              <mat-select formControlName="productId">
+                @for (p of availableProducts(); track p.id) {
+                  <mat-option [value]="p.id">{{ p.name }} ({{ p.code }})</mat-option>
+                }
+              </mat-select>
+              @if (row.get('productId')?.touched && row.get('productId')?.hasError('required')) {
+                <mat-error>Wybierz produkt.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="po-form__quantity-field">
+              <mat-label>Ilość</mat-label>
+              <input matInput type="number" step="0.001" min="0" formControlName="quantity" />
+              @if (row.get('quantity')?.touched && row.get('quantity')?.hasError('required')) {
+                <mat-error>Ilość jest wymagana.</mat-error>
+              }
+              @if (row.get('quantity')?.touched && row.get('quantity')?.hasError('min')) {
+                <mat-error>Ilość musi być większa od zera.</mat-error>
+              }
+            </mat-form-field>
+
+            <button mat-icon-button type="button" color="warn" (click)="removeProductRow(i)" aria-label="Usuń produkt">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (error()) {
+      <p class="po-form__error">{{ error() }}</p>
+    }
+
+    <div class="po-form__actions">
+      <button mat-stroked-button type="button" (click)="cancel()" [disabled]="submitting()">
+        Anuluj
+      </button>
+      <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+        @if (submitting()) {
+          <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+          <mat-icon>save</mat-icon>
+          <span>Zapisz</span>
+        }
+      </button>
+    </div>
+  </form>
+}

@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.contractors__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.contractors__spacer {
+  flex: 1 1 auto;
+}
+
+.contractors__filter {
+  display: block;
+  margin-top: 12px;
+  max-width: 360px;
+}
+
+.error {
+  color: #c62828;
+}
+
+table {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.contractors__actions-cell {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}

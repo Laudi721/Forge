@@ -37,42 +37,6 @@ namespace Forge.Database.Migrations
                     b.ToTable("ClaimRole");
                 });
 
-            modelBuilder.Entity("Forge.Database.Models.AuditLog", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("NewValue")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("OldValue")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TaskId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TaskId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("AuditLogs");
-                });
-
             modelBuilder.Entity("Forge.Database.Models.Claim", b =>
                 {
                     b.Property<int>("Id")
@@ -92,6 +56,117 @@ namespace Forge.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("Claims");
+                });
+
+            modelBuilder.Entity("Forge.Database.Models.Contractor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Contractors");
+                });
+
+            modelBuilder.Entity("Forge.Database.Models.OperationTechnology", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OperationTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PlannedUnitTimeSeconds")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ProductionRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("TechnologyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OperationTypeId");
+
+                    b.HasIndex("TechnologyId");
+
+                    b.ToTable("OperationTechnologies");
+                });
+
+            modelBuilder.Entity("Forge.Database.Models.OperationTechnologyProduct", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsOutputProduct")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("OperationTechnologyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("OperationTechnologyId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("OperationTechnologyProducts");
                 });
 
             modelBuilder.Entity("Forge.Database.Models.OperationType", b =>
@@ -191,7 +266,7 @@ namespace Forge.Database.Migrations
                     b.ToTable("Roles");
                 });
 
-            modelBuilder.Entity("Forge.Database.Models.TaskItem", b =>
+            modelBuilder.Entity("Forge.Database.Models.Technology", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -199,25 +274,32 @@ namespace Forge.Database.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UserId")
+                    b.Property<int>("ProductId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
-                    b.ToTable("TaskItems");
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("Technologies");
                 });
 
             modelBuilder.Entity("Forge.Database.Models.Unit", b =>
@@ -334,6 +416,36 @@ namespace Forge.Database.Migrations
                     b.ToTable("WorkStation");
                 });
 
+            modelBuilder.Entity("OperationTechnologyOperationTechnology", b =>
+                {
+                    b.Property<int>("NextOperationsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PreviousOperationsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("NextOperationsId", "PreviousOperationsId");
+
+                    b.HasIndex("PreviousOperationsId");
+
+                    b.ToTable("OperationTechnologyDependencies", (string)null);
+                });
+
+            modelBuilder.Entity("OperationTechnologyWorkStation", b =>
+                {
+                    b.Property<int>("OperationTechnologiesId")
+                        .HasColumnType("int");
+
+                    b.Property<short>("WorkStationsId")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("OperationTechnologiesId", "WorkStationsId");
+
+                    b.HasIndex("WorkStationsId");
+
+                    b.ToTable("OperationTechnologyWorkStation");
+                });
+
             modelBuilder.Entity("OperationTypeWorkStation", b =>
                 {
                     b.Property<int>("OperationTypesId")
@@ -379,21 +491,42 @@ namespace Forge.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Forge.Database.Models.AuditLog", b =>
+            modelBuilder.Entity("Forge.Database.Models.OperationTechnology", b =>
                 {
-                    b.HasOne("Forge.Database.Models.TaskItem", "Task")
-                        .WithMany("AuditLogs")
-                        .HasForeignKey("TaskId")
+                    b.HasOne("Forge.Database.Models.OperationType", "OperationType")
+                        .WithMany("OperationTechnologies")
+                        .HasForeignKey("OperationTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Forge.Database.Models.Technology", "Technology")
+                        .WithMany("Operations")
+                        .HasForeignKey("TechnologyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Forge.Database.Models.User", "User")
-                        .WithMany("AuditLogs")
-                        .HasForeignKey("UserId");
+                    b.Navigation("OperationType");
 
-                    b.Navigation("Task");
+                    b.Navigation("Technology");
+                });
 
-                    b.Navigation("User");
+            modelBuilder.Entity("Forge.Database.Models.OperationTechnologyProduct", b =>
+                {
+                    b.HasOne("Forge.Database.Models.OperationTechnology", "OperationTechnology")
+                        .WithMany("OperationProducts")
+                        .HasForeignKey("OperationTechnologyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Forge.Database.Models.Product", "Product")
+                        .WithMany("OperationTechnologyProducts")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OperationTechnology");
+
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("Forge.Database.Models.Product", b =>
@@ -401,19 +534,51 @@ namespace Forge.Database.Migrations
                     b.HasOne("Forge.Database.Models.Unit", "Unit")
                         .WithMany("Products")
                         .HasForeignKey("UnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Unit");
                 });
 
-            modelBuilder.Entity("Forge.Database.Models.TaskItem", b =>
+            modelBuilder.Entity("Forge.Database.Models.Technology", b =>
                 {
-                    b.HasOne("Forge.Database.Models.User", "User")
-                        .WithMany("Tasks")
-                        .HasForeignKey("UserId");
+                    b.HasOne("Forge.Database.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("OperationTechnologyOperationTechnology", b =>
+                {
+                    b.HasOne("Forge.Database.Models.OperationTechnology", null)
+                        .WithMany()
+                        .HasForeignKey("NextOperationsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Forge.Database.Models.OperationTechnology", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousOperationsId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OperationTechnologyWorkStation", b =>
+                {
+                    b.HasOne("Forge.Database.Models.OperationTechnology", null)
+                        .WithMany()
+                        .HasForeignKey("OperationTechnologiesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Forge.Database.Models.WorkStation", null)
+                        .WithMany()
+                        .HasForeignKey("WorkStationsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("OperationTypeWorkStation", b =>
@@ -446,21 +611,29 @@ namespace Forge.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Forge.Database.Models.TaskItem", b =>
+            modelBuilder.Entity("Forge.Database.Models.OperationTechnology", b =>
                 {
-                    b.Navigation("AuditLogs");
+                    b.Navigation("OperationProducts");
+                });
+
+            modelBuilder.Entity("Forge.Database.Models.OperationType", b =>
+                {
+                    b.Navigation("OperationTechnologies");
+                });
+
+            modelBuilder.Entity("Forge.Database.Models.Product", b =>
+                {
+                    b.Navigation("OperationTechnologyProducts");
+                });
+
+            modelBuilder.Entity("Forge.Database.Models.Technology", b =>
+                {
+                    b.Navigation("Operations");
                 });
 
             modelBuilder.Entity("Forge.Database.Models.Unit", b =>
                 {
                     b.Navigation("Products");
-                });
-
-            modelBuilder.Entity("Forge.Database.Models.User", b =>
-                {
-                    b.Navigation("AuditLogs");
-
-                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

@@ -20,6 +20,8 @@ namespace Forge.Database.Models
 
         public List<OperationType> OperationTypes { get; set; } = new List<OperationType>();
 
+        public List<OperationTechnology> OperationTechnologies { get; set; } = new List<OperationTechnology>();
+
         public bool IsArchive { get; set; }
 
         public bool IsDeleted { get; set; }
