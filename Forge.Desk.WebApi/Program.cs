@@ -142,7 +142,14 @@ void AddJwtAuthentication(WebApplicationBuilder builder)
             };
         });
 
-    builder.Services.AddAuthorization();
+    builder.Services.AddAuthorization(options =>
+    {
+        // Polityka per claim key. Atrybut na akcji: [Authorize(Policy = ClaimKeys.RolesCreate)].
+        foreach (var def in ClaimKeys.All)
+        {
+            options.AddPolicy(def.Key, p => p.RequireClaim("permission", def.Key));
+        }
+    });
 }
 
 // Metoda do sprawdzania kompatybilności bazy danych, wykonywania migracji i seeding danych

@@ -2,16 +2,19 @@
 <root>
 	<Menu>
 		<MenuItem menuName="Konfiguracja systemu" type="Group" icon="settings">
-			<MenuItem menuName="Użytkownicy" type="View" route="/users" />
-			<MenuItem menuName="Role" type="View" route="/roles" />
+			<MenuItem menuName="Użytkownicy" type="View" route="/users" claims="Users.Read" />
+			<MenuItem menuName="Role" type="View" route="/roles" claims="Roles.Read" />
+			<MenuItem menuName="Stanowiska" type="View" route="/work-stations" claims="WorkStations.Read" />
+			<MenuItem menuName="Typy operacji" type="View" route="/operation-types" claims="OperationTypes.Read" />
+			<MenuItem menuName="Produkty" type="View" route="/products" claims="Products.Read" />
+			<MenuItem menuName="Jednostki" type="View" route="/units" claims="Units.Read" />
+			<MenuItem menuName="Kontrahenci" type="View" route="/contractors" claims="Contractors.Read" />
 		</MenuItem>
-		<MenuItem menuName="Konfiguracja zakładu" type="Group" icon="factory">
-			<MenuItem menuName="Typ zlecenia" type="View" route="/config/order-types" />
-			<MenuItem menuName="Typy operacji" type="View" route="/config/operation-types" />
-			<MenuItem menuName="Definicje stanowisk roboczych" type="View" route="/config/workstations" />
+		<MenuItem menuName="Produkcja" type="Group" icon="factory">
+			<MenuItem menuName="Zlecenia produkcyjne" type="View" route="/production-orders" claims="ProductionOrder.Read" />
+			<MenuItem menuName="Technologie" type="View" route="/technologies" claims="Technologies.Read" />
 		</MenuItem>
 		<MenuItem menuName="Zarządzanie halami" type="Group" icon="warehouse">
-			<MenuItem menuName="Hale produkcyjne" type="View" route="/halls" />
 		</MenuItem>
 	</Menu>
 </root>

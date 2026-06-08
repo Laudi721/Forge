@@ -1,0 +1,167 @@
+<header class="po__header">
+  <h2>Zlecenia produkcyjne</h2>
+  <span class="po__spacer"></span>
+  <button mat-icon-button type="button" (click)="refresh()" [disabled]="loading()" aria-label="Odśwież">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="add()">
+    <mat-icon>add</mat-icon>
+    <span>Nowe zlecenie</span>
+  </button>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <mat-form-field appearance="outline" class="po__filter">
+    <mat-label>Filtruj</mat-label>
+    <input matInput type="text" (keyup)="applyFilter($event)" placeholder="Szukaj po numerze, statusie, kontrahencie, produkcie...">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+    <ng-container matColumnDef="orderNumber">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Numer</th>
+      <td mat-cell *matCellDef="let o">{{ o.orderNumber }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+      <td mat-cell *matCellDef="let o">
+        <span [class]="statusClass(o.status)">{{ statusLabel(o.status) }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="startDateTimeUtc">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Start</th>
+      <td mat-cell *matCellDef="let o">{{ o.startDateTimeUtc | date:'yyyy-MM-dd HH:mm' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="endDateTimeUtc">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Koniec</th>
+      <td mat-cell *matCellDef="let o">{{ o.endDateTimeUtc | date:'yyyy-MM-dd HH:mm' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="contractors">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Kontrahenci</th>
+      <td mat-cell *matCellDef="let o">{{ contractorsLabel(o) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="products">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Produkty</th>
+      <td mat-cell *matCellDef="let o">{{ productsLabel(o) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="expand">
+      <th mat-header-cell *matHeaderCellDef class="po__actions-cell">Szczegóły</th>
+      <td mat-cell *matCellDef="let o" class="po__actions-cell">
+        <button mat-icon-button type="button" (click)="toggle(o)" [attr.aria-label]="isExpanded(o) ? 'Zwiń' : 'Rozwiń'">
+          <mat-icon>{{ isExpanded(o) ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="detail">
+      <td mat-cell *matCellDef="let o" [attr.colspan]="columns.length" class="po__detail-cell">
+        @if (isExpanded(o)) {
+          <div class="po__detail">
+            <section>
+              <h4>Kontrahenci</h4>
+              @if (o.contractors.length === 0) {
+                <p class="po__empty">Brak.</p>
+              } @else {
+                <ul>
+                  @for (c of o.contractors; track c.id) {
+                    <li>{{ c.name }} <span class="po__muted">({{ c.code }})</span></li>
+                  }
+                </ul>
+              }
+            </section>
+
+            <section>
+              <h4>Produkty zlecenia</h4>
+              @if (o.productionOrderProducts.length === 0) {
+                <p class="po__empty">Brak.</p>
+              } @else {
+                <table class="po__sub-table">
+                  <thead>
+                    <tr>
+                      <th>Kod</th>
+                      <th>Nazwa</th>
+                      <th class="po__right">Ilość</th>
+                      <th>Jednostka</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (p of o.productionOrderProducts; track p.id) {
+                      <tr>
+                        <td>{{ p.product.code }}</td>
+                        <td>{{ p.product.name }}</td>
+                        <td class="po__right">{{ p.quantity | number:'1.0-3' }}</td>
+                        <td>{{ p.product.unit?.code }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </section>
+
+            <section>
+              <h4>Operacje</h4>
+              @if (o.operations.length === 0) {
+                <p class="po__empty">Brak.</p>
+              } @else {
+                <table class="po__sub-table">
+                  <thead>
+                    <tr>
+                      <th>Nazwa</th>
+                      <th>Stanowisko</th>
+                      <th>Start</th>
+                      <th>Koniec</th>
+                      <th>Produkty operacji</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (op of o.operations; track op.id) {
+                      <tr>
+                        <td>{{ op.name }}</td>
+                        <td>{{ op.workStation?.name }} <span class="po__muted">({{ op.workStation?.code }})</span></td>
+                        <td>{{ op.startDateTimeUtc | date:'yyyy-MM-dd HH:mm' }}</td>
+                        <td>{{ op.endDateTimeUtc | date:'yyyy-MM-dd HH:mm' }}</td>
+                        <td>
+                          @if (op.operationProducts.length === 0) {
+                            <span class="po__muted">—</span>
+                          } @else {
+                            <ul class="po__inline-list">
+                              @for (op2 of op.operationProducts; track op2.id) {
+                                <li>
+                                  <span [class.po__output]="op2.isOutputProduct">
+                                    {{ op2.product.name }}
+                                  </span>
+                                  — {{ op2.quantity | number:'1.0-3' }} {{ op2.product.unit?.code }}
+                                  @if (op2.productionRate) {
+                                    <span class="po__muted"> · norma: {{ op2.productionRate | number:'1.0-3' }}</span>
+                                  }
+                                </li>
+                              }
+                            </ul>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </section>
+          </div>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns" class="po__row" (click)="toggle(row)"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['detail']" class="po__detail-row"></tr>
+  </table>
+}

@@ -1,0 +1,43 @@
+<header class="op-type-form__header">
+  <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h2>Nowa operacja</h2>
+</header>
+
+<form class="op-type-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-form-field appearance="outline">
+    <mat-label>Nazwa</mat-label>
+    <input matInput type="text" formControlName="name" autocomplete="off" />
+    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+      <mat-error>Nazwa jest wymagana.</mat-error>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+      <mat-error>Nazwa musi mieć co najmniej 2 znaki.</mat-error>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+      <mat-error>Nazwa może mieć maksymalnie 100 znaków.</mat-error>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('server')) {
+      <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+    }
+  </mat-form-field>
+
+  @if (error()) {
+    <p class="op-type-form__error">{{ error() }}</p>
+  }
+
+  <div class="op-type-form__actions">
+    <button mat-stroked-button type="button" (click)="cancel()" [disabled]="submitting()">
+      Anuluj
+    </button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+      @if (submitting()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <mat-icon>save</mat-icon>
+        <span>Zapisz</span>
+      }
+    </button>
+  </div>
+</form>

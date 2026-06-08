@@ -20,6 +20,7 @@ export interface LoginResponse {
   token?: string;
   expiresAtUtc?: string;
   preferences?: UserPreferences;
+  claims?: string[];
 }
 
 export interface CurrentUser {
@@ -28,11 +29,25 @@ export interface CurrentUser {
   name?: string;
 }
 
+export interface CurrentUserResponse {
+  userId: number;
+  login: string;
+  name?: string;
+  claims: string[];
+}
+
+export interface RefreshTokenResponse {
+  token: string;
+  expiresAtUtc?: string;
+  claims: string[];
+}
+
 interface StoredSession {
   user: CurrentUser;
   token: string;
   expiresAtUtc?: string;
   preferences: UserPreferences;
+  claims: string[];
 }
 
 const STORAGE_KEY = 'tm.session';
@@ -47,6 +62,17 @@ export class AuthService {
   readonly currentUser = computed<CurrentUser | null>(() => this._session()?.user ?? null);
   readonly isLoggedIn = computed(() => this._session() !== null);
   readonly preferences = computed<UserPreferences | null>(() => this._session()?.preferences ?? null);
+  readonly claims = computed<ReadonlySet<string>>(() => new Set(this._session()?.claims ?? []));
+
+  hasClaim(key: string): boolean {
+    return this.claims().has(key);
+  }
+
+  /** Zwraca true gdy użytkownik ma którykolwiek z podanych claimów — przydatne do gatingu obszaru. */
+  hasAnyClaim(keys: readonly string[]): boolean {
+    const owned = this.claims();
+    return keys.some(k => owned.has(k));
+  }
 
   getToken(): string | null {
     const session = this._session();
@@ -72,7 +98,8 @@ export class AuthService {
             },
             token: response.token,
             expiresAtUtc: response.expiresAtUtc,
-            preferences: response.preferences ?? {}
+            preferences: response.preferences ?? {},
+            claims: response.claims ?? []
           };
           this._session.set(session);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -84,6 +111,28 @@ export class AuthService {
   logout(): void {
     this._session.set(null);
     localStorage.removeItem(STORAGE_KEY);
+  }
+
+  /**
+   * Wymienia JWT na nowy z aktualnymi claims (POST /api/auth/refresh). Wywoływane przy starcie
+   * sesji i po realtime'owej zmianie ról/uprawnień — kolejne żądania backendu (chronione politykami)
+   * automatycznie używają już nowego tokenu, bez wymuszania relogu.
+   */
+  refresh(): Observable<RefreshTokenResponse> {
+    return this.http.post<RefreshTokenResponse>(`${this.apiUrl}/refresh`, {}).pipe(
+      tap(res => {
+        const session = this._session();
+        if (!session) return;
+        const next: StoredSession = {
+          ...session,
+          token: res.token,
+          expiresAtUtc: res.expiresAtUtc,
+          claims: res.claims ?? []
+        };
+        this._session.set(next);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      })
+    );
   }
 
   /**
@@ -115,6 +164,9 @@ export class AuthService {
       // Backward compat: pre-preferences sessions don't have the field.
       if (!session.preferences) {
         session.preferences = {};
+      }
+      if (!session.claims) {
+        session.claims = [];
       }
       return session;
     } catch {

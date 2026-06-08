@@ -2,9 +2,12 @@
   <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
     <mat-icon>arrow_back</mat-icon>
   </button>
-  <h2>Nowa rola</h2>
+  <h2>{{ isEdit() ? 'Edycja roli' : 'Nowa rola' }}</h2>
 </header>
 
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else {
 <form class="role-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <mat-form-field appearance="outline">
     <mat-label>Nazwa</mat-label>
@@ -19,6 +22,31 @@
       <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
     }
   </mat-form-field>
+
+  <section class="role-form__claims">
+    <h3>Uprawnienia</h3>
+    @for (group of claimGroups(); track group.areaKey) {
+      <fieldset class="role-form__claim-group">
+        <legend>
+          <mat-checkbox
+            [checked]="isAreaAllChecked(group)"
+            [indeterminate]="isAreaIndeterminate(group)"
+            (change)="toggleArea(group, $event.checked)">
+            {{ group.area }}
+          </mat-checkbox>
+        </legend>
+        <div class="role-form__claim-items">
+          @for (claim of group.items; track claim.key) {
+            <mat-checkbox
+              [checked]="isChecked(claim.key)"
+              (change)="toggleClaim(claim.key, $event.checked)">
+              {{ claim.action }}
+            </mat-checkbox>
+          }
+        </div>
+      </fieldset>
+    }
+  </section>
 
   @if (error()) {
     <p class="role-form__error">{{ error() }}</p>
@@ -38,3 +66,4 @@
     </button>
   </div>
 </form>
+}

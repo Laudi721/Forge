@@ -1,0 +1,179 @@
+:host {
+  display: block;
+}
+
+.tech-form__layout {
+  display: grid;
+  grid-template-columns: minmax(420px, 720px) minmax(360px, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tech-form__graph {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tech-form__graph-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.tech-form__graph-hint {
+  font-size: 0.8rem;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.tech-form__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.tech-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.tech-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 1rem;
+  }
+}
+
+.tech-form__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.tech-form__operation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.tech-form__operation-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  h4 {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+}
+
+.tech-form__operation--collapsed {
+  // W zwiniętej karcie nie ma marginesu na pola — chcemy ciasny pasek
+  // z nazwą operacji + akcjami i nic więcej.
+  gap: 0;
+  padding: 6px 8px 6px 4px;
+}
+
+.tech-form__operation-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.tech-form__operation-index {
+  font-weight: 600;
+}
+
+.tech-form__operation-name {
+  color: rgba(0, 0, 0, 0.7);
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tech-form__operation-spacer {
+  flex: 1 1 auto;
+}
+
+.tech-form__operation-grid {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 8px;
+}
+
+.tech-form__input-quantities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.tech-form__hint-icon {
+  color: rgba(0, 0, 0, 0.45);
+  cursor: help;
+  font-size: 18px;
+  height: 18px;
+  width: 18px;
+}
+
+.tech-form__hint {
+  margin: 0;
+  font-style: italic;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.tech-form__error {
+  color: #c62828;
+  margin: 4px 0;
+  white-space: pre-line;
+}
+
+.tech-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+
+  button {
+    min-width: 110px;
+  }
+}

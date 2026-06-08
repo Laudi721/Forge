@@ -1,0 +1,61 @@
+:host {
+  display: block;
+}
+
+.ws__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.ws__spacer {
+  flex: 1 1 auto;
+}
+
+.ws__filter {
+  display: block;
+  margin-top: 12px;
+  max-width: 360px;
+}
+
+.ws__empty {
+  color: rgba(0, 0, 0, 0.5);
+  font-style: italic;
+}
+
+.ws__active {
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+.ws__archive {
+  color: rgba(0, 0, 0, 0.5);
+  font-style: italic;
+}
+
+.error {
+  color: #c62828;
+}
+
+table {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.ws__actions-cell {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.ws__row--archived {
+  opacity: 0.55;
+
+  td:not(.ws__actions-cell) {
+    font-style: italic;
+  }
+}

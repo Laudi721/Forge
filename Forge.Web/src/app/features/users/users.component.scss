@@ -16,6 +16,12 @@
   flex: 1 1 auto;
 }
 
+.users__filter {
+  display: block;
+  margin-top: 12px;
+  max-width: 360px;
+}
+
 .users__active {
   color: #2e7d32;
   font-weight: 500;

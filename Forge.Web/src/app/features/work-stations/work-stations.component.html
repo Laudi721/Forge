@@ -1,0 +1,92 @@
+<header class="ws__header">
+  <h2>Stanowiska robocze</h2>
+  <span class="ws__spacer"></span>
+  <button mat-icon-button type="button" (click)="refresh()" [disabled]="loading()" aria-label="Odśwież">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button *hasClaim="'WorkStations.Create'" mat-flat-button color="primary" type="button" (click)="add()">
+    <mat-icon>add</mat-icon>
+    <span>Dodaj stanowisko</span>
+  </button>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <mat-form-field appearance="outline" class="ws__filter">
+    <mat-label>Filtruj</mat-label>
+    <input matInput type="text" (keyup)="applyFilter($event)" placeholder="Szukaj po kodzie, nazwie, operacjach, statusie...">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Id</th>
+      <td mat-cell *matCellDef="let w">{{ w.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="code">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Kod</th>
+      <td mat-cell *matCellDef="let w">{{ w.code }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nazwa</th>
+      <td mat-cell *matCellDef="let w">{{ w.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="operationTypes">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Operacje</th>
+      <td mat-cell *matCellDef="let w">
+        @if (w.operationTypes?.length) {
+          {{ namesOf(w.operationTypes) }}
+        } @else {
+          <span class="ws__empty">brak</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="isArchive">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+      <td mat-cell *matCellDef="let w">
+        @if (w.isArchive) {
+          <span class="ws__archive">Archiwalne</span>
+        } @else {
+          <span class="ws__active">Aktywne</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="ws__actions-cell">Akcje</th>
+      <td mat-cell *matCellDef="let w" class="ws__actions-cell">
+        <button *hasClaim="'WorkStations.Update'"
+                mat-icon-button
+                type="button"
+                (click)="edit(w)"
+                aria-label="Edytuj">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button *hasClaim="'WorkStations.Archive'"
+                mat-icon-button
+                type="button"
+                (click)="toggleArchive(w)">
+          <mat-icon>{{ w.isArchive ? 'unarchive' : 'archive' }}</mat-icon>
+        </button>
+        <button *hasClaim="'WorkStations.Delete'"
+                mat-icon-button
+                type="button"
+                color="warn"
+                (click)="remove(w)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"
+        [class.ws__row--archived]="row.isArchive"></tr>
+  </table>
+}

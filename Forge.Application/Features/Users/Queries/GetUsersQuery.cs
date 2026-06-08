@@ -8,16 +8,9 @@ namespace Forge.Application.Features.Users.Queries
 {
     public sealed record GetUsersQuery() : IRequest<IReadOnlyList<UserDto>>;
 
-    public sealed class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, IReadOnlyList<UserDto>>
+    public sealed class GetUsersQueryHandler(ForgeDbContext context) : IRequestHandler<GetUsersQuery, IReadOnlyList<UserDto>>
     {
-        private readonly ForgeDbContext _context;
-
-        public GetUsersQueryHandler(ForgeDbContext context)
-        {
-            _context = context;
-        }
-
-        public async Task<IReadOnlyList<UserDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken) => await _context.Set<User>()
+        public async Task<IReadOnlyList<UserDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken) => await context.Set<User>()
             .AsNoTracking()
             .OrderBy(u => u.Login)
             .Select(u => new UserDto

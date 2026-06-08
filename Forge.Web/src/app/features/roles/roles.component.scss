@@ -16,6 +16,12 @@
   flex: 1 1 auto;
 }
 
+.roles__filter {
+  display: block;
+  margin-top: 12px;
+  max-width: 360px;
+}
+
 .roles__active {
   color: #2e7d32;
   font-weight: 500;

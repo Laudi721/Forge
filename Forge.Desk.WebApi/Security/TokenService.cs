@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Forge.Application.Common;
 using Forge.Database.Models;
+using SecurityClaim = System.Security.Claims.Claim;
 
 namespace Forge.Desk.WebApi.Security
 {
@@ -25,14 +26,14 @@ namespace Forge.Desk.WebApi.Security
             }
         }
 
-        public TokenResult CreateToken(User user, string sessionId)
+        public TokenResult CreateToken(User user, string sessionId, IEnumerable<string> permissionClaims)
         {
             var jwtSection = _config.GetSection("Jwt");
             var key = jwtSection["Key"] ?? throw new InvalidOperationException("Jwt:Key is not configured.");
             var issuer = jwtSection["Issuer"];
             var audience = jwtSection["Audience"];
 
-            var claims = new List<Claim>
+            var claims = new List<SecurityClaim>
             {
                 new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -41,6 +42,11 @@ namespace Forge.Desk.WebApi.Security
                 new(JwtRegisteredClaimNames.Sid, sessionId),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
+
+            foreach (var permission in permissionClaims.Distinct())
+            {
+                claims.Add(new SecurityClaim("permission", permission));
+            }
 
             var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);

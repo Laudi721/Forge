@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Forge.Database.Models;
 
 namespace Forge.Application.Common
@@ -7,9 +8,10 @@ namespace Forge.Application.Common
     public interface ITokenService
     {
         /// <summary>
-        /// Create a signed JWT for the given user with the given sessionId embedded as 'sid' claim.
+        /// Tworzy podpisany JWT dla użytkownika. Claimy uprawnień (`permission`) są wpisywane do
+        /// tokenu — żądania chronione politykami nie wymagają dodatkowego zapytania do DB.
         /// </summary>
-        TokenResult CreateToken(User user, string sessionId);
+        TokenResult CreateToken(User user, string sessionId, IEnumerable<string> permissionClaims);
 
         /// <summary>
         /// Token lifetime configured via Jwt:ExpiresMinutes. Used to align session TTL with token TTL.

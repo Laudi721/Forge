@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, of, tap } from 'rxjs';
+import { Observable, map, of, tap } from 'rxjs';
 import { RealtimeService } from '../../realtime/realtime.service';
 
 export interface Role {
@@ -8,6 +8,8 @@ export interface Role {
   name: string;
   usersCount: number;
   isArchive: boolean;
+  claims: string[];
+  canBeDeleted: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -70,6 +72,24 @@ export class RolesService {
     );
   }
 
+  update(id: number, payload: RoleUpdatePayload): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}`, payload).pipe(
+      tap(() => this.handleChange())
+    );
+  }
+
+  /**
+   * Zwraca pojedynczą rolę. Najpierw szuka w cache (jeśli załadowany),
+   * w razie braku — ładuje listę i z niej wyciąga rekord.
+   */
+  getById(id: number): Observable<Role | undefined> {
+    const cached = this._roles();
+    if (cached) {
+      return of(cached.find(r => r.id === id));
+    }
+    return this.load().pipe(map(list => list.find(r => r.id === id)));
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
       tap(() => this.handleChange())
@@ -85,4 +105,10 @@ export class RolesService {
 
 export interface RoleCreatePayload {
   name: string;
+  claims: string[];
+}
+
+export interface RoleUpdatePayload {
+  name: string;
+  claims: string[];
 }

@@ -1,52 +1,45 @@
-﻿using Forge.Application.Common;
+using Forge.Application.Common;
 using Forge.Application.Features.Roles.Requests;
-using Forge.Common.Dtos;
 using Forge.Database;
 using Forge.Database.Models;
 using Forge.Realtime;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace Forge.Application.Features.Roles.Commands
 {
-    public sealed record CreateRoleCommand(RoleCreateRequest Dto) : IRequest<OperationResult<Unit>>;
+    public sealed record CreateRoleCommand(RoleCreateRequest Dto) : IRequest<OperationResult<MediatR.Unit>>;
 
-    public sealed class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, OperationResult<Unit>>
+    public sealed class CreateRoleCommandHandler(ForgeDbContext context,
+        IRealtimeNotifier notifier) : IRequestHandler<CreateRoleCommand, OperationResult<MediatR.Unit>>
     {
-        private readonly ForgeDbContext _context;
-        private readonly IRealtimeNotifier _notifier;
-
-        public CreateRoleCommandHandler(ForgeDbContext context,
-            IRealtimeNotifier notifier)
+        public async Task<OperationResult<MediatR.Unit>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
         {
-            _context = context;
-            _notifier = notifier;
-        }
+            var name = request.Dto.Name.Trim();
 
-        public async Task<OperationResult<Unit>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
-        {
-            var errors = new List<ValidationError>();
+            var nameTaken = await context.Set<Role>()
+                .AnyAsync(r => r.Name == name, cancellationToken);
 
-            var dto = request.Dto;
+            if (nameTaken)
+                return OperationResult<MediatR.Unit>.Conflict($"Rola '{name}' już istnieje.");
 
-            var reserved = _context.Set<Role>().Any(a => a.Name == dto.Name);
-
-            if (reserved)
-                errors.Add(new ValidationError(nameof(dto.Name), "Nazwa roli nie moze sie powtarzać"));
-
-            if(errors.Any())
-                return OperationResult<Unit>.ValidationFailed(errors);
+            var keys = request.Dto.Claims.Distinct().ToList();
+            var claims = await context.Set<Claim>()
+                .Where(c => keys.Contains(c.Key))
+                .ToListAsync(cancellationToken);
 
             var role = new Role
             {
-                Name = dto.Name,
+                Name = name,
+                Claims = claims
             };
 
-            _context.Set<Role>().Add(role);
-            await _context.SaveChangesAsync();
+            context.Set<Role>().Add(role);
+            await context.SaveChangesAsync(cancellationToken);
 
-            await _notifier.EntityChangedAsync(RealtimeEntities.Roles, cancellationToken);
+            await notifier.EntityChangedAsync(RealtimeEntities.Roles, cancellationToken);
 
-            return OperationResult<Unit>.Ok(Unit.Value, "Rola została utworzona pomyślnie");
+            return OperationResult<MediatR.Unit>.Ok(MediatR.Unit.Value, "Rola została utworzona pomyślnie.");
         }
     }
 }

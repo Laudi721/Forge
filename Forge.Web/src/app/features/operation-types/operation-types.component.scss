@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.op-types__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.op-types__spacer {
+  flex: 1 1 auto;
+}
+
+.op-types__filter {
+  display: block;
+  margin-top: 12px;
+  max-width: 360px;
+}
+
+.error {
+  color: #c62828;
+}
+
+table {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.op-types__actions-cell {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}

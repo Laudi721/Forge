@@ -9,82 +9,40 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Forge.Application.Features.Users.Commands
 {
-    public sealed record CreateUserCommand(UserCreateRequest Dto) : IRequest<OperationResult<Unit>>;
+    public sealed record CreateUserCommand(UserCreateRequest Dto) : IRequest<OperationResult<MediatR.Unit>>;
 
-    public sealed class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, OperationResult<Unit>>
+    public sealed class CreateUserCommandHandler(ForgeDbContext context,
+        IPasswordService passwordService,
+        IRealtimeNotifier notifier) : IRequestHandler<CreateUserCommand, OperationResult<MediatR.Unit>>
     {
-        private readonly ForgeDbContext _context;
-        private readonly IPasswordService _passwordService;
-        private readonly IRealtimeNotifier _notifier;
-
-        public CreateUserCommandHandler(
-            ForgeDbContext context,
-            IPasswordService passwordService,
-            IRealtimeNotifier notifier)
-        {
-            _context = context;
-            _passwordService = passwordService;
-            _notifier = notifier;
-        }
-
-        public async Task<OperationResult<Unit>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+        public async Task<OperationResult<MediatR.Unit>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
         {
             var dto = request.Dto;
 
-            var errors = new List<ValidationError>();
-
-            if (string.IsNullOrWhiteSpace(dto.Login))
-            {
-                errors.Add(new ValidationError(nameof(dto.Login), "Login jest wymagany."));
-            }
-            if (string.IsNullOrWhiteSpace(dto.Name))
-            {
-                errors.Add(new ValidationError(nameof(dto.Name), "Imię i nazwisko jest wymagane."));
-            }
-            if (string.IsNullOrWhiteSpace(dto.Password) || dto.Password.Length < 6)
-            {
-                errors.Add(new ValidationError(nameof(dto.Password), "Hasło musi mieć co najmniej 6 znaków."));
-            }
-
-            if (errors.Count > 0)
-            {
-                return OperationResult<Unit>.ValidationFailed(errors);
-            }
-
-            var login = dto.Login.Trim();
-            var loginTaken = await _context.Set<User>().AnyAsync(u => u.Login == login, cancellationToken);
+            var loginTaken = await context.Set<User>().AnyAsync(u => u.Login == dto.Login, cancellationToken);
             
             if (loginTaken)
-            {
-                return OperationResult<Unit>.Conflict($"Login '{login}' jest już zajęty.");
-            }
+                return OperationResult<MediatR.Unit>.Conflict($"Login '{dto.Login}' jest już zajęty.");
 
-            var roles = dto.RoleIds.Count == 0
-                ? new List<Role>()
-                : await _context.Set<Role>()
-                    .Where(r => dto.RoleIds.Contains(r.Id))
-                    .ToListAsync(cancellationToken);
-
-            if (roles.Count != dto.RoleIds.Count)
-            {
-                return OperationResult<Unit>.BadRequest("Jedna lub więcej wskazanych ról nie istnieje.");
-            }
+            var roles = await context.Set<Role>()
+                .Where(r => dto.RoleIds.Contains(r.Id))
+                .ToListAsync(cancellationToken);
 
             var user = new User
             {
-                Login = login,
-                Name = dto.Name.Trim(),
-                PasswordHash = _passwordService.Hash(dto.Password),
+                Login = dto.Login,
+                Name = dto.Name,
+                PasswordHash = passwordService.Hash(dto.Password),
                 IsArchive = false,
                 Roles = roles
             };
 
-            _context.Set<User>().Add(user);
-            await _context.SaveChangesAsync(cancellationToken);
+            context.Set<User>().Add(user);
+            await context.SaveChangesAsync(cancellationToken);
 
-            await _notifier.EntityChangedAsync(RealtimeEntities.Users, cancellationToken: cancellationToken);
+            await notifier.EntityChangedAsync(RealtimeEntities.Users, cancellationToken: cancellationToken);
 
-            return OperationResult<Unit>.Ok(Unit.Value, $"Użytkownik '{user.Login}' został utworzony.");
+            return OperationResult<MediatR.Unit>.Ok(MediatR.Unit.Value, $"Użytkownik '{user.Login}' został utworzony.");
         }
     }
 }

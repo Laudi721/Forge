@@ -1,0 +1,69 @@
+<div class="graph__canvas"
+     [style.width.px]="canvasSize().width"
+     [style.height.px]="canvasSize().height">
+
+  <svg class="graph__svg"
+       [attr.width]="canvasSize().width"
+       [attr.height]="canvasSize().height">
+
+    @for (e of edges(); track e.key) {
+      <g class="graph__edge"
+         [class.graph__edge--hovered]="hoveredEdgeKey() === e.key"
+         (pointerenter)="onEdgePointerEnter(e.key)"
+         (pointerleave)="onEdgePointerLeave()">
+        <!-- Niewidoczna gruba ścieżka — zwiększa obszar trafienia myszą. -->
+        <path class="graph__edge-hit" [attr.d]="edgePath(e)"></path>
+        <path class="graph__edge-line" [attr.d]="edgePath(e)"></path>
+
+        @if (hoveredEdgeKey() === e.key && edgeMidpoint(e); as mid) {
+          <g class="graph__edge-delete"
+             [attr.transform]="'translate(' + mid.x + ',' + mid.y + ')'"
+             (click)="onRemoveEdge($event, { fromId: e.fromId, toId: e.toId })">
+            <circle r="11"></circle>
+            <text text-anchor="middle" dominant-baseline="central">×</text>
+          </g>
+        }
+      </g>
+    }
+
+    @if (connectingFrom() && pointerXY()) {
+      <path class="graph__edge-pending" [attr.d]="pendingPath()"></path>
+    }
+  </svg>
+
+  @for (n of nodesSignal(); track n.clientId) {
+    <div class="graph__node"
+         [class.graph__node--target]="hoveredTarget() === n.clientId"
+         [style.left.px]="n.x"
+         [style.top.px]="n.y"
+         [style.width.px]="nodeWidth"
+         [style.height.px]="nodeHeight"
+         [matTooltip]="n.tooltip || n.label || 'Operacja'"
+         matTooltipClass="graph__tooltip"
+         matTooltipPosition="right"
+         [matTooltipShowDelay]="300"
+         (pointerdown)="onNodePointerDown($event, n)"
+         (pointerup)="onNodePointerUp($event, n)"
+         (pointerenter)="onNodePointerEnter(n)"
+         (pointerleave)="onNodePointerLeave(n)">
+      <span class="graph__node-label">{{ n.label || 'Operacja' }}</span>
+
+      <span class="graph__handle graph__handle--in"
+            data-handle="in"
+            [style.width.px]="handleRadius * 2"
+            [style.height.px]="handleRadius * 2"
+            title="Wejście"></span>
+
+      <span class="graph__handle graph__handle--out"
+            data-handle="out"
+            [style.width.px]="handleRadius * 2"
+            [style.height.px]="handleRadius * 2"
+            title="Wyjście — przeciągnij, by połączyć z następną operacją"
+            (pointerdown)="onOutputHandlePointerDown($event, n)"></span>
+    </div>
+  }
+
+  @if (nodesSignal().length === 0) {
+    <p class="graph__empty">Dodaj operacje w formularzu — pojawią się tutaj jako kafelki do połączenia.</p>
+  }
+</div>

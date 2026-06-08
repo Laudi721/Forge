@@ -1,0 +1,148 @@
+:host {
+  display: block;
+  overflow: auto;
+  max-height: 70vh;
+  background: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  touch-action: none;
+}
+
+.graph__canvas {
+  position: relative;
+  min-width: 100%;
+}
+
+.graph__svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Krawędzie — gruba niewidoczna ścieżka łapie kursor, cienka linia jest tylko po to,
+// żeby pojawiał się hover state i przycisk usuwania.
+.graph__edge {
+  pointer-events: all;
+  cursor: pointer;
+}
+
+.graph__edge-hit {
+  stroke: transparent;
+  stroke-width: 18;
+  fill: none;
+}
+
+.graph__edge-line {
+  stroke: #6b7c93;
+  stroke-width: 2;
+  fill: none;
+  transition: stroke 0.15s ease;
+}
+
+.graph__edge--hovered .graph__edge-line {
+  stroke: #c62828;
+  stroke-width: 2.5;
+}
+
+.graph__edge-pending {
+  stroke: #1976d2;
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  fill: none;
+}
+
+.graph__edge-delete {
+  cursor: pointer;
+
+  circle {
+    fill: #c62828;
+  }
+
+  text {
+    fill: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    user-select: none;
+  }
+}
+
+// Węzły — absolutnie pozycjonowane nad SVG.
+.graph__node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: grab;
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.85);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &--target {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.25);
+  }
+}
+
+.graph__node-label {
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  text-align: center;
+}
+
+// Handle wejściowy i wyjściowy — małe kółka u góry i u dołu kafelka
+// (przepływ technologii jest "od góry do dołu", więc takie ułożenie jest naturalne).
+.graph__handle {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  background: #1976d2;
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+}
+
+.graph__handle--in {
+  top: 0;
+  cursor: cell;
+}
+
+.graph__handle--out {
+  top: 100%;
+  cursor: crosshair;
+}
+
+// Tooltip Material trafia do CDK overlay, więc styl musi być globalny — używamy
+// ::ng-deep, żeby SCSS-encapsulation nie zjadł selektora.
+::ng-deep .graph__tooltip .mdc-tooltip__surface,
+::ng-deep .graph__tooltip {
+  white-space: pre-line;
+  max-width: 320px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.graph__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: rgba(0, 0, 0, 0.5);
+  font-style: italic;
+  padding: 16px;
+  text-align: center;
+}

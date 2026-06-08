@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  max-width: 720px;
+}
+
+.po-form__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.po-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.po-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 1rem;
+  }
+}
+
+.po-form__products {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.po-form__products-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.po-form__products-label {
+  font-weight: 600;
+}
+
+.po-form__product-row {
+  display: grid;
+  grid-template-columns: 1fr 160px 48px;
+  gap: 8px;
+  align-items: start;
+}
+
+.po-form__hint {
+  margin: 0;
+  font-style: italic;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.po-form__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.po-form__error {
+  color: #c62828;
+  margin: 4px 0;
+}
+
+.po-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+
+  button {
+    min-width: 110px;
+  }
+}

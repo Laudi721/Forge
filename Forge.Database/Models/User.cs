@@ -48,15 +48,6 @@ namespace Forge.Database.Models
         /// </summary>
         public List<Role> Roles { get; set; } = new List<Role>();
 
-        /// <summary>
-        /// Assigned tasks
-        /// </summary>
-        public List<TaskItem> Tasks { get; set; } = new List<TaskItem>();
-
-        /// <summary>
-        /// Audit logs
-        /// </summary>
-        public List<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
 
         public bool IsDeleted { get; set; }
 

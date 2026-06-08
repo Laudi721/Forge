@@ -1,0 +1,79 @@
+<header class="ws-form__header">
+  <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <h2>{{ isEdit() ? 'Edycja stanowiska' : 'Nowe stanowisko' }}</h2>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else {
+
+<form class="ws-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-form-field appearance="outline">
+    <mat-label>Kod</mat-label>
+    <input matInput type="text" formControlName="code" autocomplete="off" />
+    @if (form.controls.code.touched && form.controls.code.hasError('required')) {
+      <mat-error>Kod jest wymagany.</mat-error>
+    }
+    @if (form.controls.code.touched && form.controls.code.hasError('maxlength')) {
+      <mat-error>Kod może mieć maksymalnie 20 znaków.</mat-error>
+    }
+    @if (form.controls.code.touched && form.controls.code.hasError('server')) {
+      <mat-error>{{ form.controls.code.getError('server') }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Nazwa</mat-label>
+    <input matInput type="text" formControlName="name" autocomplete="off" />
+    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+      <mat-error>Nazwa jest wymagana.</mat-error>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+      <mat-error>Nazwa musi mieć co najmniej 2 znaki.</mat-error>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+      <mat-error>Nazwa może mieć maksymalnie 100 znaków.</mat-error>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('server')) {
+      <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Typy operacji</mat-label>
+    <mat-select formControlName="operationTypeIds" multiple [disabled]="loadingOps()">
+      @for (op of availableOperations(); track op.id) {
+        <mat-option [value]="op.id">{{ op.name }}</mat-option>
+      }
+    </mat-select>
+    @if (loadingOps()) {
+      <mat-hint>Ładowanie operacji…</mat-hint>
+    } @else if (!availableOperations().length) {
+      <mat-hint>Brak zdefiniowanych operacji — dodaj je w sekcji „Typy operacji".</mat-hint>
+    }
+    @if (form.controls.operationTypeIds.touched && form.controls.operationTypeIds.hasError('server')) {
+      <mat-error>{{ form.controls.operationTypeIds.getError('server') }}</mat-error>
+    }
+  </mat-form-field>
+
+  @if (error()) {
+    <p class="ws-form__error">{{ error() }}</p>
+  }
+
+  <div class="ws-form__actions">
+    <button mat-stroked-button type="button" (click)="cancel()" [disabled]="submitting()">
+      Anuluj
+    </button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+      @if (submitting()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <mat-icon>save</mat-icon>
+        <span>Zapisz</span>
+      }
+    </button>
+  </div>
+</form>
+}

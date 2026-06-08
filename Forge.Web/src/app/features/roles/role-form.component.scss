@@ -1,6 +1,6 @@
 :host {
   display: block;
-  max-width: 560px;
+  max-width: 720px;
 }
 
 .role-form__header {
@@ -27,6 +27,36 @@
 .role-form__error {
   color: #c62828;
   margin: 4px 0;
+}
+
+.role-form__claims {
+  margin-top: 8px;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}
+
+.role-form__claim-group {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  padding: 8px 12px 12px;
+  margin: 0 0 10px;
+
+  legend {
+    padding: 0 4px;
+    font-weight: 500;
+  }
+}
+
+.role-form__claim-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 4px 12px;
+  margin-top: 4px;
+  margin-left: 24px;
 }
 
 .role-form__actions {

@@ -38,23 +38,8 @@ namespace Forge.Application.Features.Auth.Commands
         {
             var request = command.Request;
 
-            var errors = new List<ValidationError>();
-
-            if (string.IsNullOrWhiteSpace(request.Login))
-            {
-                errors.Add(new ValidationError(nameof(request.Login), "Login jest wymagany."));
-            }
-            if (string.IsNullOrWhiteSpace(request.Password))
-            {
-                errors.Add(new ValidationError(nameof(request.Password), "Hasło jest wymagane."));
-            }
-
-            if (errors.Count > 0)
-            {
-                return OperationResult<LoginResponse>.ValidationFailed(errors);
-            }
-
             var user = await _context.Set<User>()
+                .Include(u => u.Roles).ThenInclude(r => r.Claims)
                 .FirstOrDefaultAsync(u => u.Login == request.Login && !u.IsArchive, cancellationToken);
 
             if (user == null || !_passwordService.Verify(request.Password, user.PasswordHash))
@@ -70,7 +55,14 @@ namespace Forge.Application.Features.Auth.Commands
 
             await _notifier.SessionRevokedAsync(user.Id, "taken-over", cancellationToken);
 
-            var token = _tokenService.CreateToken(user, sessionId);
+            var claims = user.Roles
+                .Where(r => !r.IsArchive)
+                .SelectMany(r => r.Claims)
+                .Select(c => c.Key)
+                .Distinct()
+                .ToList();
+
+            var token = _tokenService.CreateToken(user, sessionId, claims);
 
             var response = new LoginResponse
             {
@@ -83,7 +75,8 @@ namespace Forge.Application.Features.Auth.Commands
                 Preferences = new UserPreferencesDto
                 {
                     ThemePreference = user.ThemePreference
-                }
+                },
+                Claims = claims
             };
 
             return OperationResult<LoginResponse>.Ok(response);

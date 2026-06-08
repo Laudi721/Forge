@@ -1,0 +1,144 @@
+<header class="tech__header">
+  <h2>Technologie</h2>
+  <span class="tech__spacer"></span>
+  <button mat-icon-button type="button" (click)="refresh()" [disabled]="loading()" aria-label="Odśwież">
+    <mat-icon>refresh</mat-icon>
+  </button>
+  <button *hasClaim="'Technologies.Create'" mat-flat-button color="primary" type="button" (click)="add()">
+    <mat-icon>add</mat-icon>
+    <span>Nowa technologia</span>
+  </button>
+</header>
+
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else {
+  <mat-form-field appearance="outline" class="tech__filter">
+    <mat-label>Filtruj</mat-label>
+    <input matInput type="text" (keyup)="applyFilter($event)" placeholder="Szukaj po nazwie, produkcie, operacji...">
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1">
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Id</th>
+      <td mat-cell *matCellDef="let t">{{ t.id }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Nazwa</th>
+      <td mat-cell *matCellDef="let t">{{ t.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="products">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Produkty</th>
+      <td mat-cell *matCellDef="let t">{{ productsLabel(t) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="operationsCount">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>Liczba operacji</th>
+      <td mat-cell *matCellDef="let t">{{ t.operations?.length ?? 0 }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="tech__actions-cell">Akcje</th>
+      <td mat-cell *matCellDef="let t" class="tech__actions-cell">
+        <button mat-icon-button type="button" (click)="toggle(t); $event.stopPropagation()"
+                [attr.aria-label]="isExpanded(t) ? 'Zwiń' : 'Rozwiń'">
+          <mat-icon>{{ isExpanded(t) ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+        <button *hasClaim="'Technologies.Update'"
+                mat-icon-button
+                type="button"
+                (click)="edit(t); $event.stopPropagation()"
+                aria-label="Edytuj">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button *hasClaim="'Technologies.Delete'"
+                mat-icon-button
+                type="button"
+                color="warn"
+                (click)="remove(t); $event.stopPropagation()">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="detail">
+      <td mat-cell *matCellDef="let t" [attr.colspan]="columns.length" class="tech__detail-cell">
+        @if (isExpanded(t)) {
+          <div class="tech__detail">
+            @if (t.description) {
+              <section>
+                <h4>Opis</h4>
+                <p class="tech__desc">{{ t.description }}</p>
+              </section>
+            }
+
+            <section>
+              <h4>Produkty</h4>
+              @if (!t.products?.length) {
+                <p class="tech__empty">Brak.</p>
+              } @else {
+                <ul>
+                  @for (p of t.products; track p.id) {
+                    <li>{{ p.name }} <span class="tech__muted">({{ p.code }}{{ p.unit?.code ? ', ' + p.unit?.code : '' }})</span></li>
+                  }
+                </ul>
+              }
+            </section>
+
+            <section>
+              <h4>Operacje</h4>
+              @if (!t.operations?.length) {
+                <p class="tech__empty">Brak.</p>
+              } @else {
+                <table class="tech__sub-table">
+                  <thead>
+                    <tr>
+                      <th>Nazwa</th>
+                      <th>Typ operacji</th>
+                      <th class="tech__right">Norma</th>
+                      <th>Stanowiska</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (o of t.operations; track o.id) {
+                      <tr>
+                        <td>
+                          {{ o.name }}
+                          @if (o.description) {
+                            <div class="tech__muted">{{ o.description }}</div>
+                          }
+                        </td>
+                        <td>{{ o.operationType?.name }}</td>
+                        <td class="tech__right">{{ o.productionRate | number:'1.0-3' }}</td>
+                        <td>
+                          @if (!o.workStations?.length) {
+                            <span class="tech__muted">—</span>
+                          } @else {
+                            <span>
+                              @for (w of o.workStations; track w.id; let last = $last) {
+                                <span>{{ w.name }} <span class="tech__muted">({{ w.code }})</span>{{ last ? '' : ', ' }}</span>
+                              }
+                            </span>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </section>
+          </div>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns" class="tech__row" (click)="toggle(row)"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['detail']" class="tech__detail-row"></tr>
+  </table>
+}

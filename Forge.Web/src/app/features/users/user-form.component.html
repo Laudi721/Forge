@@ -2,9 +2,12 @@
   <button mat-icon-button type="button" (click)="cancel()" aria-label="Powrót">
     <mat-icon>arrow_back</mat-icon>
   </button>
-  <h2>Nowy użytkownik</h2>
+  <h2>{{ isEdit() ? 'Edycja użytkownika' : 'Nowy użytkownik' }}</h2>
 </header>
 
+@if (loading()) {
+  <mat-spinner diameter="32"></mat-spinner>
+} @else {
 <form class="user-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <mat-form-field appearance="outline">
     <mat-label>Login</mat-label>
@@ -15,6 +18,9 @@
     @if (form.controls.login.touched && form.controls.login.hasError('minlength')) {
       <mat-error>Login musi mieć co najmniej 3 znaki.</mat-error>
     }
+    @if (form.controls.login.touched && form.controls.login.hasError('server')) {
+      <mat-error>{{ form.controls.login.getError('server') }}</mat-error>
+    }
   </mat-form-field>
 
   <mat-form-field appearance="outline">
@@ -23,16 +29,25 @@
     @if (form.controls.name.touched && form.controls.name.hasError('required')) {
       <mat-error>Imię i nazwisko jest wymagane.</mat-error>
     }
+    @if (form.controls.name.touched && form.controls.name.hasError('server')) {
+      <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+    }
   </mat-form-field>
 
   <mat-form-field appearance="outline">
-    <mat-label>Hasło</mat-label>
+    <mat-label>{{ isEdit() ? 'Nowe hasło (opcjonalne)' : 'Hasło' }}</mat-label>
     <input matInput type="password" formControlName="password" autocomplete="new-password" />
+    @if (isEdit()) {
+      <mat-hint>Pozostaw puste, aby zachować obecne hasło.</mat-hint>
+    }
     @if (form.controls.password.touched && form.controls.password.hasError('required')) {
       <mat-error>Hasło jest wymagane.</mat-error>
     }
     @if (form.controls.password.touched && form.controls.password.hasError('minlength')) {
       <mat-error>Hasło musi mieć co najmniej 6 znaków.</mat-error>
+    }
+    @if (form.controls.password.touched && form.controls.password.hasError('server')) {
+      <mat-error>{{ form.controls.password.getError('server') }}</mat-error>
     }
   </mat-form-field>
 
@@ -43,6 +58,9 @@
         <mat-option [value]="role.id">{{ role.name }}</mat-option>
       }
     </mat-select>
+    @if (form.controls.roleIds.touched && form.controls.roleIds.hasError('server')) {
+      <mat-error>{{ form.controls.roleIds.getError('server') }}</mat-error>
+    }
   </mat-form-field>
 
   @if (error()) {
@@ -58,8 +76,9 @@
         <mat-spinner diameter="18"></mat-spinner>
       } @else {
         <mat-icon>save</mat-icon>
-        <span>Zapisz</span>
+        <span>{{ isEdit() ? 'Zapisz zmiany' : 'Zapisz' }}</span>
       }
     </button>
   </div>
 </form>
+}
